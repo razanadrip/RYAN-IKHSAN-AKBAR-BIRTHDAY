@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Hacker Quiz - Ucapan Ulang Tahun Ryan</title>
+<style>
+  :root{--bg:#020617;--text:#7ef9ff;--muted:#93a3b0;--accent:#9b59ff;--danger:#ff4d6d}
+  html,body{height:100%;margin:0;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace;background:linear-gradient(180deg,#000814 0%, #021028 100%);color:var(--text)}
+  .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .console{width:100%;max-width:920px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border-radius:12px;padding:22px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 12px 40px rgba(2,6,23,0.7)}
+  .screen{background:#001219;border-radius:8px;padding:18px;min-height:520px;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,0.03)}
+  .toolbar{display:flex;gap:8px;margin-bottom:12px;align-items:center}
+  .dot{width:12px;height:12px;border-radius:50%}
+  .red{background:#ff5f56;box-shadow:0 0 6px #ff5f56}
+  .yel{background:#ffbd2e;box-shadow:0 0 6px #ffbd2e}
+  .gre{background:#27c93f;box-shadow:0 0 6px #27c93f}
+  pre{margin:0;font-size:15px;line-height:1.45;color:var(--text);white-space:pre-wrap;min-height:140px}
+  .glitch{font-weight:800;font-size:22px;display:inline-block;position:relative;color:#fff;text-transform:uppercase;letter-spacing:1px}
+  .actions{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+  .btn{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--text);padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:700}
+  .btn.primary{border-color:var(--accent);box-shadow:0 6px 18px rgba(155,89,255,0.06);background:linear-gradient(90deg, rgba(155,89,255,0.04), rgba(57,255,20,0.01));}
+  .option{display:inline-block;margin:6px;padding:10px 14px;border-radius:8px;border:1px dashed rgba(255,255,255,0.03);cursor:pointer}
+  .hidden{display:none}
+  .confetti-piece{position:fixed;pointer-events:none;z-index:9999;will-change:transform,opacity;opacity:0}
+  .wishes{margin-top:12px;padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));border:1px dashed rgba(255,255,255,0.02);display:none}
+  .small{color:var(--muted);font-size:13px;margin:6px 0 0}
+  @media(max-width:620px){.screen{padding:14px;min-height:640px}.glitch{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="console" role="main">
+    <div class="toolbar">
+      <div class="dot red"></div><div class="dot yel"></div><div class="dot gre"></div>
+      <div style="flex:1"></div>
+      <div style="font-size:12px;color:var(--muted)">Hacker-Quiz v2.0</div>
+    </div>
+
+    <div class="screen" id="screen">
+      <pre id="output"></pre>
+
+      <div id="quizArea" class="hidden">
+        <div id="qbox"></div>
+        <div id="opts" style="margin-top:10px"></div>
+        <div class="small">Pilih jawaban dengan mengetuk salah satu opsi.</div>
+      </div>
+
+      <div class="wishes" id="wishesBox" aria-hidden="true">
+        <h3 class="glitch" data-text="WISHES">WISHES</h3>
+        <div id="wishesList" style="text-align:left;margin-top:8px"></div>
+      </div>
+
+      <div class="actions" style="position:absolute;bottom:18px;left:18px;right:18px">
+        <button class="btn primary" id="startBtn">INIT HACK & QUIZ</button>
+        <button class="btn" id="replayBtn">RESTART</button>
+        <button class="btn" id="downloadBtn">DOWNLOAD HTML</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Personalization (fixed)
+const NAME = "Ryan Ikhsan Akbar";
+const FROM = "Razan Adri Putera";
+const AGE = "11";
+
+// Helpers
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+function rand(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+
+// Typing terminal
+const output = document.getElementById('output');
+function clearOut(){ output.textContent = ''; }
+async function typeLine(text, speed=18){ for (let ch of text){ output.textContent += ch; await sleep(rand(speed-6, speed+6)); } output.textContent += '\n'; }
+
+// Confetti
+function makeConfetti(){
+  const colors = ['#9b59ff','#39ff14','#00eaff','#ff3c78','#ffd166','#60a5fa'];
+  const count = 36;
+  for (let i=0;i<count;i++){
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    const size = Math.random()*14 + 6;
+    el.style.width = size+'px'; el.style.height = (size*0.6)+'px';
+    el.style.left = (Math.random()*100)+'%';
+    el.style.top = '-10%';
+    el.style.background = colors[Math.floor(Math.random()*colors.length)];
+    el.style.transform = 'rotate('+Math.random()*360+'deg)';
+    document.body.appendChild(el);
+    drop(el);
+  }
+  setTimeout(()=>document.querySelectorAll('.confetti-piece').forEach(e=>e.remove()),7000);
+}
+function drop(el){
+  requestAnimationFrame(()=>{
+    el.style.opacity = 1;
+    const delay = Math.random()*600;
+    setTimeout(()=>{
+      el.animate([
+        { transform: 'translateY(0) rotate(0deg)', opacity:1 },
+        { transform: 'translateY(110vh) rotate('+ (Math.random()*720-360) +'deg)', opacity:0.9 }
+      ], { duration: 2400 + Math.random()*2200, easing: 'cubic-bezier(.16,.84,.43,.99)' });
+    }, delay);
+  });
+}
+
+// Sound - tiny beeps
+let audioCtx;
+function playBeep(freq, duration=110, type='sine'){ try{ if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); const o = audioCtx.createOscillator(); const g = audioCtx.createGain(); o.type = type; o.frequency.value = freq; g.gain.value = 0.02; o.connect(g); g.connect(audioCtx.destination); o.start(); const now = audioCtx.currentTime; g.gain.setValueAtTime(0.02, now); g.gain.exponentialRampToValueAtTime(0.0001, now + duration/1000); o.stop(now + duration/1000 + 0.02); }catch(e){} }
+
+// Quiz data per user's spec
+const quiz = [
+  {
+    id: 'q1',
+    question: 'Umur sekarang — ulang tahun ke berapa?',
+    options: ['9', '10', '11', '12'],
+    correct: '11',
+    wrongReply: 'YAH CUPU'
+  },
+  {
+    id: 'q2',
+    question: 'Kita mau jalan kemana?',
+    options: ['Bandung', 'Bali', 'Surabaya', 'Jakarta'],
+    // We'll map responses for three specific options; others get neutral.
+    replies: {
+      'Bandung': 'YAH BOSEN',
+      'Bali': 'AYOK LAH',
+      'Surabaya': 'MENDING TIDUR'
+    }
+  }
+];
+
+let answers = {};
+let currentIndex = 0;
+
+// UI refs
+const quizArea = document.getElementById('quizArea');
+const qbox = document.getElementById('qbox');
+const opts = document.getElementById('opts');
+const wishesBox = document.getElementById('wishesBox');
+const wishesList = document.getElementById('wishesList');
+const startBtn = document.getElementById('startBtn');
+const replayBtn = document.getElementById('replayBtn');
+const downloadBtn = document.getElementById('downloadBtn');
+
+// flow control
+async function startFlow(){
+  startBtn.disabled = true;
+  clearOut();
+  quizArea.classList.remove('hidden');
+  wishesBox.style.display = 'none';
+  answers = {}; currentIndex = 0;
+  await typeLine('booting hacker-quiz v2.0...');
+  playBeep(360);
+  await sleep(200);
+  await typeLine('target: ' + NAME + ' (age hint: ' + AGE + ')');
+  await sleep(300);
+  await typeLine('lets run the quiz. jawab jujur ya :)');
+  await sleep(400);
+  showQuestion(currentIndex);
+}
+
+function showQuestion(i){
+  const q = quiz[i];
+  qbox.innerHTML = '<div style="font-weight:800;margin-bottom:8px">'+q.question+'</div>';
+  opts.innerHTML = '';
+  q.options.forEach(opt=>{
+    const d = document.createElement('div');
+    d.className = 'option';
+    d.textContent = opt;
+    d.onclick = ()=>handleAnswer(q, opt);
+    opts.appendChild(d);
+  });
+  // scroll terminal a bit
+  output.scrollTop = output.scrollHeight;
+}
+
+async function handleAnswer(q, opt){
+  playBeep(520,100,'sawtooth');
+  await typeLine('> selected: ' + opt);
+  // q1 behavior
+  if(q.id === 'q1'){
+    if(opt === q.correct){
+      await typeLine('>> correct — nice. moving on...');
+      answers[q.id] = opt;
+      currentIndex++;
+      await sleep(400);
+      showQuestion(currentIndex);
+    } else {
+      answers[q.id] = opt;
+      await typeLine('>> ' + q.wrongReply.toUpperCase() + ' (jawaban yang benar: ' + q.correct + ')');
+      // still proceed to next question
+      currentIndex++;
+      await sleep(400);
+      showQuestion(currentIndex);
+    }
+    return;
+  }
+  // q2 behavior
+  if(q.id === 'q2'){
+    answers[q.id] = opt;
+    const reply = q.replies[opt];
+    if(reply){
+      await typeLine('>> ' + reply);
+    } else {
+      await typeLine('>> interesting choice...');
+    }
+    // after q2, end quiz
+    await sleep(500);
+    endQuiz();
+    return;
+  }
+}
+
+// finish and show wishes
+async function endQuiz(){
+  quizArea.classList.add('hidden');
+  await typeLine('\n>> compiling final birthday wishes...');
+  await sleep(700);
+  // prepare wishes (11 wishes)
+  const wishes = [
+    'Semoga sehat selalu setiap hari.',
+    'Semoga jadi anak yang pinter dan rajin.',
+    'Semoga dapet banyak kue dan hadiah.',
+    'Semoga temen-temenmu selalu baik.',
+    'Semoga sukses di sekolah dan hobi.',
+    'Semoga makin kreatif dan berani coba hal baru.',
+    'Semoga selalu dikelilingi orang yang sayang.',
+    'Semoga liburan seru tiap tahun.',
+    'Semoga nemu game favority tanpa lag.',
+    'Semoga mimpi-mimpimu kelar satu per satu.',
+    'Semoga kebahagiaan selalu nempel terus.'
+  ];
+  wishesList.innerHTML = '';
+  wishes.forEach((w,i)=>{
+    const p = document.createElement('div');
+    p.textContent = (i+1) + '. ' + w;
+    wishesList.appendChild(p);
+  });
+  wishesBox.style.display = 'block';
+  makeConfetti(); setTimeout(()=>{ window.location.href='https://youtu.be/_9Cb9KUdGyQ?si=iWjnLU8OMC-ezAXm'; },3000);
+  playBeep(880,320,'sine');
+  await typeLine('>> all set. happy birthday, ' + NAME + '! — from ' + FROM);
+  // show small final message
+  await sleep(300);
+  await typeLine('>> share this link ke Ryan biar dia buka di HP :)');
+  startBtn.disabled = false;
+}
+
+// download html blob to send (so user can save modified file)
+downloadBtn.addEventListener('click', ()=>{
+  const html = '<!doctype html>\n' + document.documentElement.outerHTML;
+  const blob = new Blob([html], {type: 'text/html'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'Ryan_hacker_quiz_ucapan.html';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+});
+
+replayBtn.addEventListener('click', ()=>{ clearOut(); quizArea.classList.add('hidden'); wishesBox.style.display='none'; });
+startBtn.addEventListener('click', startFlow);
+
+// resume audio on first interaction (for mobile autoplay policies)
+document.addEventListener('click', ()=>{ if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); }, {once:true});
+</script>
+</body>
+</html>
